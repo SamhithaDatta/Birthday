@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Birthday Chaos 😈</title>
+
+<style>
+
+body{
+margin:0;
+font-family:system-ui;
+background:#0b0b12;
+color:white;
+text-align:center;
+}
+
+.section{display:none;padding:30px;}
+
+button{
+padding:14px 22px;
+font-size:18px;
+border-radius:14px;
+border:none;
+background:#ff4da6;
+color:white;
+cursor:pointer;
+margin:12px;
+}
+
+/* ===== SMALLER DISPLAYED PHOTOS ===== */
+
+.displayPhoto{
+width:320px;
+max-width:85vw;
+border-radius:18px;
+margin-top:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.5);
+}
+
+/* ===== MEMORY CARDS ===== */
+
+.card{
+width:110px;
+height:110px;
+background:#555;
+display:flex;
+align-items:center;
+justify-content:center;
+border-radius:18px;
+overflow:hidden;
+position:relative;
+cursor:pointer;
+}
+
+#cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,110px);
+gap:18px;
+justify-content:center;
+margin-top:30px;
+}
+
+#noBtn{position:absolute;}
+#wheelCanvas{background:#111;border-radius:50%;}
+.conf{position:fixed;width:10px;height:14px;top:-20px;}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOADER -->
+
+<div id="virus" style="
+position:fixed;top:0;left:0;width:100%;height:100vh;
+background:black;color:#00ff9c;
+display:flex;flex-direction:column;
+justify-content:center;align-items:center;
+font-family:monospace;z-index:9999;
+">
+<h2>⚠ SYSTEM BREACH DETECTED</h2>
+<p>Scanning embarrassing files...</p>
+<h1 id="percent">0%</h1>
+</div>
+
+
+<!-- MAIN -->
+
+<div id="main" class="section">
+<h1>🎂 HAPPY BIRTHDAY 😈</h1>
+<h2>👀 Play this game to unlock something interesting...</h2>
+<button onclick="question()">START</button>
+</div>
+
+
+<!-- QUESTION -->
+
+<div id="q1" class="section">
+<h2>Am I the most beautiful friend you have? 😌</h2>
+<button onclick="memory()">YES obviously</button>
+<button id="noBtn" onmouseover="runNo()">NO</button>
+</div>
+
+
+<!-- MEMORY -->
+
+<div id="memoryGame" class="section">
+<h2>Match cards to unlock first evidence</h2>
+<div id="cards"></div>
+</div>
+
+
+<!-- PHOTO AFTER MEMORY -->
+
+<div id="photo1" class="section">
+<img src="photo1.jpeg" class="displayPhoto">
+<br>
+<button onclick="wheel()">Next Challenge</button>
+</div>
+
+
+<!-- WHEEL -->
+
+<div id="wheelSec" class="section">
+
+<h2>🎡 Spin this wheel to find your pretty face</h2>
+
+<div style="position:relative;display:inline-block">
+<canvas id="wheelCanvas" width="320" height="320"></canvas>
+<div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:40px;">🔻</div>
+</div>
+
+<br>
+<button onclick="spinWheel()">SPIN</button>
+
+</div>
+
+
+<!-- PHOTO FROM WHEEL -->
+
+<div id="photo2" class="section">
+<img id="wheelPhoto" class="displayPhoto">
+<br>
+<button onclick="finish()">FINAL</button>
+</div>
+
+
+<script>
+
+/* LOADER */
+
+window.onload=function(){
+let percent=0;
+let timer=setInterval(()=>{
+percent+=2;
+document.getElementById("percent").innerText=percent+"%";
+if(percent>=100){
+clearInterval(timer);
+virus.style.display="none";
+main.style.display="block";
+}
+},60);
+};
+
+
+/* CONFETTI */
+
+function confetti(){
+for(let i=0;i<120;i++){
+let d=document.createElement("div");
+d.className="conf";
+d.style.left=Math.random()*100+"vw";
+d.style.background=`hsl(${Math.random()*360},100%,50%)`;
+document.body.appendChild(d);
+let y=-20;
+let speed=3+Math.random()*4;
+let fall=setInterval(()=>{
+y+=speed;
+d.style.top=y+"px";
+if(y>window.innerHeight){clearInterval(fall);d.remove();}
+},16);
+}
+}
+
+
+/* QUESTION */
+
+function question(){
+document.querySelectorAll(".section").forEach(s=>s.style.display="none");
+q1.style.display="block";
+}
+
+function runNo(){
+noBtn.style.left=Math.random()*80+"vw";
+noBtn.style.top=Math.random()*60+"vh";
+}
+
+
+/* MEMORY */
+
+function memory(){
+
+confetti();
+
+document.querySelectorAll(".section").forEach(s=>s.style.display="none");
+memoryGame.style.display="block";
+
+cards.innerHTML="";
+
+let pics=[
+"m1.jpeg","m1.jpeg",
+"m2.jpeg","m2.jpeg",
+"m3.jpeg","m3.jpeg"
+];
+
+pics.sort(()=>Math.random()-0.5);
+
+let first=null;
+let lock=false;
+
+pics.forEach(src=>{
+
+let c=document.createElement("div");
+c.className="card";
+
+let img=document.createElement("img");
+img.src=src;
+img.style.width="100%";
+img.style.height="100%";
+img.style.objectFit="cover";
+img.style.position="absolute";
+img.style.top="0";
+img.style.left="0";
+img.style.visibility="hidden";
+
+c.appendChild(img);
+
+let q=document.createElement("div");
+q.innerHTML="?";
+q.style.position="absolute";
+q.style.fontSize="30px";
+c.appendChild(q);
+
+c.onclick=()=>{
+
+if(lock||img.style.visibility==="visible")return;
+
+img.style.visibility="visible";
+q.style.display="none";
+
+if(!first){first={img:img,src:src,mark:q};return;}
+
+if(first.src===src){
+
+first=null;
+
+let done=[...cards.children]
+.every(x=>x.querySelector("img").style.visibility==="visible");
+
+if(done){
+setTimeout(()=>{
+confetti();
+memoryGame.style.display="none";
+photo1.style.display="block";
+},700);
+}
+
+}else{
+
+lock=true;
+
+setTimeout(()=>{
+img.style.visibility="hidden";
+q.style.display="block";
+first.img.style.visibility="hidden";
+first.mark.style.display="block";
+first=null;
+lock=false;
+},900);
+
+}
+
+};
+
+cards.appendChild(c);
+
+});
+
+}
+
+
+/* WHEEL */
+
+let wheelPhotos=["w1.jpeg","w2.jpeg","w3.jpeg","w4.jpeg"];
+let wheelAngle=0;
+let loadedImages=[];
+
+wheelPhotos.forEach(src=>{
+let im=new Image();
+im.src=src;
+loadedImages.push(im);
+});
+
+function wheel(){
+document.querySelectorAll(".section").forEach(s=>s.style.display="none");
+wheelSec.style.display="block";
+drawWheel();
+}
+
+function drawWheel(){
+
+const ctx=wheelCanvas.getContext("2d");
+ctx.clearRect(0,0,320,320);
+
+let slice=(Math.PI*2)/wheelPhotos.length;
+
+for(let i=0;i<wheelPhotos.length;i++){
+
+let start=wheelAngle+i*slice;
+let end=start+slice;
+
+ctx.beginPath();
+ctx.moveTo(160,160);
+ctx.arc(160,160,150,start,end);
+ctx.closePath();
+ctx.fillStyle=`hsl(${i*90},80%,50%)`;
+ctx.fill();
+
+ctx.save();
+ctx.clip();
+
+let mid=(start+end)/2;
+
+ctx.translate(160,160);
+ctx.rotate(mid);
+
+ctx.drawImage(loadedImages[i],40,-40,70,70);
+
+ctx.restore();
+
+}
+}
+
+function spinWheel(){
+
+let velocity=0.4+Math.random()*0.3;
+
+function animate(){
+wheelAngle+=velocity;
+velocity*=0.985;
+drawWheel();
+
+if(velocity>0.002){
+requestAnimationFrame(animate);
+}else{
+
+let slice=(Math.PI*2)/wheelPhotos.length;
+let normalized=(Math.PI*1.5-wheelAngle)%(Math.PI*2);
+if(normalized<0)normalized+=Math.PI*2;
+
+let index=Math.floor(normalized/slice);
+
+confetti();
+wheelSec.style.display="none";
+wheelPhoto.src=wheelPhotos[index];
+photo2.style.display="block";
+
+}
+}
+
+animate();
+}
+
+
+/* FINAL */
+
+function finish(){
+
+confetti();
+
+let finalPics=["end1.jpeg","end2.jpeg","end3.jpeg","end4.jpeg"];
+
+document.body.innerHTML=`
+<h1 style="font-size:60px">🎉 HAPPY BIRTHDAY 🎉</h1>
+<img id="finalSlide" class="displayPhoto">
+`;
+
+let i=0;
+document.getElementById("finalSlide").src=finalPics[0];
+
+setInterval(()=>{
+i=(i+1)%finalPics.length;
+document.getElementById("finalSlide").src=finalPics[i];
+},2500);
+
+}
+
+</script>
+</body>
+</html>
